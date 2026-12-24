@@ -236,8 +236,8 @@ AddEventHandler('lockpicks:UseLockpick', function(playerSource, isAdvanced)
     if amount < config.minimumPolice then
         if config.notEnoughCopsNotify then
             exports.qbx_core:Notify(playerSource, locale('notify.no_police', config.minimumPolice), 'error')
-            return
         end
+        return
     end
 
     local result = lib.callback.await('qbx_houserobbery:client:checkTime', playerSource)
