@@ -26,6 +26,13 @@ local function hidePrompt(point)
     point.prompt = nil
 end
 
+---@param point CPoint
+local function removePoint(point)
+    hidePrompt(point)
+    point.nearby = function() end -- ox_lib still calls it for up to 300 ms, before 3.30 without checking for nil
+    point:remove()
+end
+
 -- Handle pickup of objects in an IPL. These are props that are part of the IPL
 -- currentDistance is used because
 ---@param pickup CPoint Loot pickup point
@@ -123,7 +130,7 @@ end
 -- Removes loot from interiors on exit and unload
 local function removeLoot()
     for _, v in pairs(houseLoot) do
-        v:remove()
+        removePoint(v)
     end
     houseLoot = {}
 end
@@ -181,6 +188,7 @@ local function handleHouseEntrance(houseId)
         qbx.drawText3d({ text = displayMessage, coords = houseId.coords })
     elseif not lib.isTextUIOpen() then
         lib.showTextUI(displayMessage, { position = 'left-center' })
+        houseId.prompt = displayMessage
     end
 end
 
@@ -274,8 +282,7 @@ end)
 -- Remove all points created by script to prevent duplicate points
 RegisterNetEvent('QBCore:Client:OnPlayerUnload', function()
     for _, v in pairs(lib.points.getAllPoints()) do
-        hidePrompt(v)
-        v:remove()
+        removePoint(v)
     end
 end)
 
