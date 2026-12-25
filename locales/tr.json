@@ -4,7 +4,7 @@
     "enter_requirements": "Kilit Açma Seti | Tornavida Seti",
     "leave_house": "[E] - Evden Çık",
     "search": "[E] - Etrafı Ara",
-    "pickup": "[E] - %s'yi Al"
+    "pickup": "[E] - %s Al"
   },
   "notify": {
     "no_police": "Yeterli Polis Yok (%s Gerekli)",

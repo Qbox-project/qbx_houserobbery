@@ -4,7 +4,7 @@
         "enter_requirements": "Dietrich | Schraubendreher-Set",
         "leave_house": "[E] - Haus verlassen",
         "search": "[E] - Durchsuchen",
-        "pickup": "[E] - Aufheben %s"
+        "pickup": "[E] - %s mitnehmen"
     },
     "notify": {
         "no_police": "Nicht genug Polizisten (%s benötigt)",
