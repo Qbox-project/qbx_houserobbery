@@ -221,10 +221,11 @@ end
 
 -- Alert police to house robbery in progress
 ---@param text string Text to send
----@param interiorId number Interior index number to fetch timeout from config
-local function policeAlert(text, interiorId)
-    SetTimeout(sharedConfig.interiors[interiorId].callCopsTimeout, function()
-        TriggerEvent('police:server:policeAlert', text)
+---@param playerSource number Player server Id
+---@param house table House from sharedConfig
+local function policeAlert(text, playerSource, house)
+    SetTimeout(sharedConfig.interiors[house.interior].callCopsTimeout, function()
+        TriggerEvent('police:server:policeAlert', text, nil, playerSource, house.coords)
     end)
 end
 
@@ -267,7 +268,7 @@ AddEventHandler('lockpicks:UseLockpick', function(playerSource, isAdvanced)
         exports.qbx_core:Notify(playerSource, locale('notify.success_skillcheck'), 'success')
         TriggerClientEvent('qbx_houserobbery:client:syncconfig', -1, sharedConfig.houses[closestHouseIndex], closestHouseIndex)
         enterHouse(playerSource, sharedConfig.interiors[house.interior].exit, house.routingbucket, closestHouseIndex)
-        policeAlert(locale('notify.police_alert'), house.interior)
+        policeAlert(locale('notify.police_alert'), playerSource, house)
     else
         exports.qbx_core:Notify(playerSource, locale('notify.fail_skillcheck'), 'error')
     end
