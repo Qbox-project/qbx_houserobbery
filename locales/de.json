@@ -7,7 +7,7 @@
         "pickup": "[E] - Aufheben %s"
     },
     "notify": {
-        "no_police": "Nicht genug Polizisten (%s Required)",
+        "no_police": "Nicht genug Polizisten (%s benötigt)",
         "fail_skillcheck": "Skillcheck fehlgeschlagen",
         "success_skillcheck": "Skillcheck erfolgreich",
         "busy": "Es ist bereits jemand drin",
