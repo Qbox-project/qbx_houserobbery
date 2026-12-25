@@ -130,6 +130,17 @@ local function finishSearch(source, houseIndex, pointIndex, sessions, owners)
     return player, house, point
 end
 
+---@param source number
+---@param item string
+---@param amount integer
+---@param bucket integer Routing bucket of the house, so a drop is visible inside
+local function giveReward(source, item, amount, bucket)
+    local success, reason = exports.ox_inventory:AddItem(source, item, amount)
+    if success or reason ~= 'inventory_full' then return end
+
+    exports.ox_inventory:CustomDrop('Loot', {{item, amount}}, GetEntityCoords(GetPlayerPed(source)), nil, nil, bucket)
+end
+
 -- Returns closes house index number from sharedConfig table
 ---@param coords vector3 Point to check for closest house point
 ---@return integer
@@ -319,7 +330,7 @@ RegisterNetEvent('qbx_houserobbery:server:lootFinished', function(houseIndex, lo
     if not reward then return end
 
     for i = 1, math.random(reward.togive.min, reward.togive.max) do
-        player.Functions.AddItem(reward.items[i], math.random(reward.toget.min, reward.toget.max))
+        giveReward(source, reward.items[i], math.random(reward.toget.min, reward.toget.max), house.routingbucket)
     end
     TriggerClientEvent('qbx_houserobbery:client:syncconfig', -1, house, houseIndex)
 end)
@@ -350,7 +361,7 @@ RegisterNetEvent('qbx_houserobbery:server:pickupFinished', function(houseIndex, 
     local player, house, pickup = finishSearch(source, houseIndex, pickupIndex, startedPickup, pickupOwners)
     if not player then return end
 
-    player.Functions.AddItem(pickup.reward, 1)
+    giveReward(source, pickup.reward, 1, house.routingbucket)
     TriggerClientEvent('qbx_houserobbery:client:syncconfig', -1, house, houseIndex)
 end)
 
