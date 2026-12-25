@@ -385,6 +385,21 @@ AddEventHandler('QBCore:Server:OnPlayerUnload', function(source)
     Player(source).state:set('houseRobbery', nil, true)
 end)
 
+AddEventHandler('qbx_medical:server:playerRespawned', function(source)
+    local house = sharedConfig.houses[Player(source).state.houseRobbery]
+    if not house then return end
+
+    -- The hospital moves the player after this event, or not at all if every bed is taken
+    Wait(5000)
+    local player = exports.qbx_core:GetPlayer(source)
+    if not player or GetPlayerRoutingBucket(source) ~= house.routingbucket then return end
+    if #(GetEntityCoords(GetPlayerPed(source)) - sharedConfig.interiors[house.interior].exit.xyz) < 50 then return end
+
+    Player(source).state:set('houseRobbery', nil, true)
+    exports.qbx_core:SetPlayerBucket(source, 0)
+    DeleteResourceKvp(player.PlayerData.citizenid)
+end)
+
 -- Startup thread to shuffle loot for all houses in configuration and sync configuration to clients
 CreateThread(function()
     for i = 1, #sharedConfig.houses do
