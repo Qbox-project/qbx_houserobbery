@@ -17,19 +17,29 @@ local function dropFingerprint()
     end
 end
 
+---@param pickup CPoint Loot pickup point
+local function hidePickupPrompt(pickup)
+    if not pickup.prompt then return end
+
+    local _, text = lib.isTextUIOpen()
+    if text == pickup.prompt then lib.hideTextUI() end
+    pickup.prompt = nil
+end
+
 -- Handle pickup of objects in an IPL. These are props that are part of the IPL
 -- currentDistance is used because
 ---@param pickup CPoint Loot pickup point
 local function handleHousePickup(pickup)
     local pickupId = pickup.housePickup
     if pickup.currentDistance < 0.8 and not sharedConfig.houses[house].pickups[pickupId].isOpened then
-        if config.showPrompts then
-            local rewardLabel = ITEMS[sharedConfig.houses[house].pickups[pickupId].reward]['label']
-            local label = locale('text.pickup', rewardLabel)
+        if config.showPrompts ~= false and LocalPlayer.state.houseRobbery then
+            local reward = sharedConfig.houses[house].pickups[pickupId].reward
+            local label = locale('text.pickup', ITEMS[reward] and ITEMS[reward].label or reward)
             if config.useDrawText then
                 qbx.drawText3d({ text = label, coords = sharedConfig.houses[house].pickups[pickupId].coords })
             elseif not lib.isTextUIOpen() then
                 lib.showTextUI(label, { position = 'left-center' })
+                pickup.prompt = label
             end
         end
         if IsControlJustReleased(0, 38) then
@@ -57,11 +67,14 @@ local function handleHousePickup(pickup)
             end
         end
     elseif sharedConfig.houses[house].pickups[pickupId].isOpened then
+        hidePickupPrompt(pickup)
         local pickupProp = sharedConfig.houses[house].pickups[pickupId]
         local entity = GetClosestObjectOfType(pickup.coords.x, pickup.coords.y, pickup.coords.z, 3.0, joaat(pickupProp.prop), false, false, false)
         if DoesEntityExist(entity) then
             SetEntityVisible(entity, false, false)
         end
+    else
+        hidePickupPrompt(pickup)
     end
 end
 
@@ -137,7 +150,7 @@ local function setupLoot()
             housePickup = k
         })
         function point:onExit()
-            lib.hideTextUI()
+            hidePickupPrompt(self)
         end
 
         function point:nearby()
