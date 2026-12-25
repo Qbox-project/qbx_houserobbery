@@ -103,8 +103,17 @@ local function handleHouseLoot(lootId)
     end
 end
 
+-- Removes loot from interiors on exit and unload
+local function removeLoot()
+    for _, v in pairs(houseLoot) do
+        v:remove()
+    end
+    houseLoot = {}
+end
+
 -- Setup loot on entrance since we reuse ipl interiors
 local function setupLoot()
+    removeLoot()
     for k, v in pairs(sharedConfig.houses[house].loot) do
         local point = lib.points.new({
             coords = v.coords.xyz,
@@ -135,13 +144,6 @@ local function setupLoot()
             handleHousePickup(self)
         end
         houseLoot[#houseLoot + 1] = point
-    end
-end
-
--- Removes loot from interiors on exit and unload
-local function removeLoot()
-    for _, v in pairs(houseLoot) do
-        v:remove()
     end
 end
 
