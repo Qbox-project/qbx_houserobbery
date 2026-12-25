@@ -260,7 +260,7 @@ RegisterNetEvent('QBCore:Client:OnPlayerUnload', function()
 end)
 
 AddEventHandler('onResourceStart', function(resource)
-    if GetCurrentResourceName() ~= resource then return end
+    if GetCurrentResourceName() ~= resource or not LocalPlayer.state.isLoggedIn then return end
 
     setupHouses()
 end)
