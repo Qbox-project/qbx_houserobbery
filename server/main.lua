@@ -247,7 +247,12 @@ AddEventHandler('lockpicks:UseLockpick', function(playerSource, isAdvanced)
     local skillcheck = lib.callback.await('qbx_houserobbery:client:startSkillcheck', playerSource, sharedConfig.interiors[house.interior].skillcheck)
 
     if skillcheck then
-        sharedConfig.houses[closestHouseIndex].opened = true
+        if house.opened then
+            exports.qbx_core:Notify(playerSource, locale('notify.busy'), 'error')
+            return
+        end
+
+        house.opened = true
         exports.qbx_core:Notify(playerSource, locale('notify.success_skillcheck'), 'success')
         TriggerClientEvent('qbx_houserobbery:client:syncconfig', -1, sharedConfig.houses[closestHouseIndex], closestHouseIndex)
         enterHouse(playerSource, sharedConfig.interiors[house.interior].exit, house.routingbucket, closestHouseIndex)
