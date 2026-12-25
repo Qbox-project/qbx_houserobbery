@@ -382,7 +382,23 @@ AddEventHandler('playerDropped', function()
 end)
 
 AddEventHandler('QBCore:Server:OnPlayerUnload', function(source)
+    if Player(source).state.houseRobbery then exports.qbx_core:SetPlayerBucket(source, 0) end
     Player(source).state:set('houseRobbery', nil, true)
+end)
+
+RegisterNetEvent('QBCore:Server:OnPlayerLoaded', function()
+    local src = source --[[@as number]]
+    local player = exports.qbx_core:GetPlayer(src)
+    local house = player and sharedConfig.houses[GetResourceKvpInt(player.PlayerData.citizenid)]
+    if not house or Player(src).state.houseRobbery then return end
+
+    DeleteResourceKvp(player.PlayerData.citizenid)
+    -- The spawn menu moves the player after this event
+    Wait(5000)
+    player = exports.qbx_core:GetPlayer(src)
+    -- Homes of qbx_properties can have the same rooms
+    if not player or player.PlayerData.metadata.currentPropertyId or Player(src).state.houseRobbery then return end
+    if #(GetEntityCoords(GetPlayerPed(src)) - sharedConfig.interiors[house.interior].exit.xyz) < 50 then leaveHouse(src, house.coords) end
 end)
 
 AddEventHandler('qbx_medical:server:playerRespawned', function(source)
